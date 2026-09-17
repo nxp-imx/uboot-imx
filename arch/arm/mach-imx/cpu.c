@@ -94,6 +94,20 @@ static char *get_reset_cause(void)
 	}
 }
 
+#if IS_ENABLED(CONFIG_SYSRESET)
+int psci_sysreset_get_status(struct udevice *dev, char *buf, int size)
+{
+	int res;
+	res = snprintf(buf, size, "Reset cause: %s\n", get_reset_cause());
+	if (res < 0) {
+		printf("Could not write reset status message (err = %d)\n", res);
+		return -EIO;
+	}
+
+	return 0;
+}
+#endif
+
 #ifdef CONFIG_ANDROID_BOOT_IMAGE
 void get_reboot_reason(char *ret)
 {
