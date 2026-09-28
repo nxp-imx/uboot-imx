@@ -226,7 +226,6 @@ int spi_xfer_single(struct fsl_lpspi_slave *lpspi, unsigned int bitlen,
 	int nbytes = DIV_ROUND_UP(bitlen, 8);
 	u32 ts;
 	struct LPSPI_Type *regs = (struct LPSPI_Type *)lpspi->base;
-	int status;
 
 	dev_dbg(lpspi->dev, "%s: bitlen %d tx_buf 0x%lx rx_buf 0x%lx\n",
 		__func__, bitlen, (ulong)lpspi->tx_buf, (ulong)lpspi->rx_buf);
@@ -236,21 +235,6 @@ int spi_xfer_single(struct fsl_lpspi_slave *lpspi, unsigned int bitlen,
 		nbytes -= (lpspi->wordlen / 8);
 	}
 
-	reg_write(&regs->TCR, ((lpspi->mode & 0x3) << LPSPI_TCR_CPHA_SHIFT |
-		  LPSPI_TCR_FRAMESZ(lpspi->wordlen - 1) |
-		  LPSPI_TCR_PRESCALE(lpspi->prescale) |
-		  LPSPI_TCR_PCS(1) | LPSPI_TCR_CONT(1) | LPSPI_TCR_CONTC(0)));
-
-	ts = get_timer(0);
-	status = reg_read(&regs->SR);
-	/* Wait until the TC (Transfer completed) bit is set */
-	while ((status & LPSPI_SR_TCF_MASK) != 0) {
-		if (get_timer(ts) > (CONFIG_SYS_HZ / 2)) {
-			dev_err(lpspi->dev, "lpspi_xfer_single: TX Timeout!\n");
-			return -ETIMEDOUT;
-		}
-		status = reg_read(&regs->RSR);
-	}
 	nbytes = DIV_ROUND_UP(bitlen, 8);
 	ts = get_timer(0);
 	while (nbytes > 0) {
@@ -297,6 +281,7 @@ static int fsl_lpspi_xfer_internal(struct fsl_lpspi_slave *lpspi,
 	int n_bits;
 	int ret = 0;
 	u32 blk_size;
+	u32 ts;
 	struct LPSPI_Type *regs;
 	u8 watermark = 0;
 	struct udevice *dev;
@@ -339,6 +324,19 @@ static int fsl_lpspi_xfer_internal(struct fsl_lpspi_slave *lpspi,
 	if (flags & SPI_XFER_BEGIN)
 		fsl_lpspi_cs_activate(lpspi);
 
+	/*
+	 * The transfer command (TC) occupies a TX FIFO entry until loaded. Wait,
+	 * such that xfer_single() can use the whole FIFO for data.
+	 */
+	ts = get_timer(0);
+	while (reg_read(&regs->FSR) & LPSPI_FSR_TXCOUNT_MASK) {
+		if (get_timer(ts) > (CONFIG_SYS_HZ / 2)) {
+			dev_err(lpspi->dev, "%s: transfer command not loaded\n", __func__);
+			ret = -ETIMEDOUT;
+			goto cleanup;
+		}
+	}
+
 	while (n_bytes > 0) {
 		if (n_bytes < lpspi->fifolen * lpspi->wordlen / 8)
 			blk_size = n_bytes;
@@ -354,6 +352,7 @@ static int fsl_lpspi_xfer_internal(struct fsl_lpspi_slave *lpspi,
 		n_bytes -= blk_size;
 	}
 
+cleanup:
 	/* Disable all interrupt */
 	reg_write(&regs->IER, 0);
 	/* W1C for all flags in SR */
