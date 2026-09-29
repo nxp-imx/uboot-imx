@@ -149,7 +149,7 @@ static void fsl_lpspi_cs_deactivate(struct fsl_lpspi_slave *lpspi)
 
 static int clkdivs[] = {1, 2, 4, 8, 16, 32, 64, 128};
 
-static s32 spi_cfg_lpspi(struct fsl_lpspi_slave *lpspi, unsigned int cs)
+static s32 fsl_lpspi_cfg_lpspi(struct fsl_lpspi_slave *lpspi, unsigned int cs)
 {
 	s32 reg_config;
 	unsigned int perclk_rate, scldiv;
@@ -220,8 +220,8 @@ static s32 spi_cfg_lpspi(struct fsl_lpspi_slave *lpspi, unsigned int cs)
 	return 0;
 }
 
-int spi_xfer_single(struct fsl_lpspi_slave *lpspi, unsigned int bitlen,
-	unsigned long flags)
+static int fsl_lpspi_xfer_single(struct fsl_lpspi_slave *lpspi, unsigned int bitlen,
+				 unsigned long flags)
 {
 	int nbytes = DIV_ROUND_UP(bitlen, 8);
 	u32 ts;
@@ -239,7 +239,7 @@ int spi_xfer_single(struct fsl_lpspi_slave *lpspi, unsigned int bitlen,
 	ts = get_timer(0);
 	while (nbytes > 0) {
 		if (get_timer(ts) > (CONFIG_SYS_HZ / 2)) {
-			dev_err(lpspi->dev, "lpspi_xfer_single: RX Timeout!\n");
+			dev_err(lpspi->dev, "%s: RX Timeout!\n", __func__);
 			return -ETIMEDOUT;
 		}
 		if ((reg_read(&regs->FSR) & LPSPI_FSR_RXCOUNT_MASK) > 0) {
@@ -345,7 +345,7 @@ static int fsl_lpspi_xfer_internal(struct fsl_lpspi_slave *lpspi,
 
 		n_bits = blk_size * 8;
 
-		ret = spi_xfer_single(lpspi, n_bits, 0);
+		ret = fsl_lpspi_xfer_single(lpspi, n_bits, 0);
 		if (ret)
 			break;
 
@@ -373,7 +373,7 @@ static int fsl_lpspi_claim_bus_internal(struct fsl_lpspi_slave *lpspi, int cs)
 {
 	int ret;
 
-	ret = spi_cfg_lpspi(lpspi, cs);
+	ret = fsl_lpspi_cfg_lpspi(lpspi, cs);
 	if (ret) {
 		dev_err(lpspi->dev, "fsl_lpspi: cannot setup SPI controller\n");
 		return ret;
