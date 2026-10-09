@@ -276,6 +276,15 @@ static efi_status_t efi_remove_auth_hdr(void **image, efi_uintn_t *image_size)
 	    offsetof(struct win_certificate_uefi_guid, cert_data))
 		goto out;
 
+	/*
+	 * Guard against a crafted dwLength that would underflow image_size.
+	 * The total authentication data removed is monotonic_count plus
+	 * dwLength; it must not exceed the current image_size.
+	 */
+	if (auth_hdr->auth_info.hdr.dwLength >
+	    *image_size - sizeof(auth_hdr->monotonic_count))
+		goto out;
+
 	*image = (uint8_t *)*image + sizeof(auth_hdr->monotonic_count) +
 		auth_hdr->auth_info.hdr.dwLength;
 	*image_size = *image_size - auth_hdr->auth_info.hdr.dwLength -
