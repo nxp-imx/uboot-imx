@@ -6,8 +6,6 @@
 #include "imx8mp-u-boot.dtsi"
 
 / {
-	model = "NXP i.MX8MPlus LPDDR4 FRDM board";
-
 	chosen {
 		bootargs = "console=ttymxc1,115200 earlycon=ec_imx6q,0x30890000,115200";
 	};
