@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 NXP
+ */
+
+#include "imx8mp-frdm.dts"
+
+/ {
+	model = "NXP i.MX8MPlus DDR3L FRDM board";
+};
