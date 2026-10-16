@@ -149,6 +149,9 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 		return rc;
 	}
 #endif
+#ifdef CONFIG_TARGET_IMX8MP_DDR3L_FRDM
+	fdt_setprop_string(blob, 0, "model", "NXP FRDM-IMX8MPDDR3L");
+#endif
 
 	return 0;
 }
