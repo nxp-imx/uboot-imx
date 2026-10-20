@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  */
 
 #include <env.h>
@@ -552,6 +552,14 @@ static int crrm_get_install_region(u32 *start, u32 *size)
 		*start, *size, pass_over.img_set_sel);
 
 	return 0;
+}
+
+/* To avoid overwrite initramfs which address is 0x93800000
+ * move u-boot early mmu to 0x90000000
+ */
+unsigned long board_early_mmu_tlb_base(void)
+{
+	return CFG_SYS_SDRAM_BASE;
 }
 
 int crrm_uboot_init(void)
