@@ -804,7 +804,11 @@ static void early_enable_dcache(void)
 		if (imx9_mem_map[i].phys == CFG_SYS_SDRAM_BASE ||
 		    imx9_mem_map[i].phys == 0x100000000UL)
 			imx9_mem_map[i].attrs = PTE_BLOCK_MEMTYPE(MT_NORMAL) |
+#ifdef CONFIG_IMX_TRUSTY_OS
+						PTE_BLOCK_INNER_SHARE;
+#else
 						PTE_BLOCK_OUTER_SHARE;
+#endif
 	}
 }
 
