@@ -1873,6 +1873,16 @@ int disable_lvds_node(void *blob)
 int disable_cm70_node(void *blob)
 {
 	static const char * const nodes_path_cm70[] = {
+		"/reserved-memory/vdev0vring0@88000000",
+		"/reserved-memory/vdev0vring1@88008000",
+		"/reserved-memory/vdev1vring0@88010000",
+		"/reserved-memory/vdev1vring1@88018000",
+		"/reserved-memory/rsc-table@88220000",
+		"/reserved-memory/vdevbuffer@88020000",
+		"/imx95-cm7",
+	};
+
+	static const char * const nodes_cm70_imx94[] = {
 		"/reserved-memory/vdev0vring0@82000000",
 		"/reserved-memory/vdev0vring1@82008000",
 		"/reserved-memory/vdev1vring0@82010000",
@@ -1882,7 +1892,10 @@ int disable_cm70_node(void *blob)
 		"/imx943-cm70",
 	};
 
-	return delete_fdt_nodes(blob, nodes_path_cm70, ARRAY_SIZE(nodes_path_cm70));
+	if (is_imx94())
+		return delete_fdt_nodes(blob, nodes_cm70_imx94, ARRAY_SIZE(nodes_cm70_imx94));
+	else
+		return delete_fdt_nodes(blob, nodes_path_cm70, ARRAY_SIZE(nodes_path_cm70));
 }
 
 int disable_cm71_node(void *blob)
