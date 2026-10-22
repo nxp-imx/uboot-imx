@@ -1802,6 +1802,7 @@ int disable_enet10g_node(void *blob)
 		"/soc/pcie@4ca00000/ethernet@10,0",
 		"/soc/syscon@4ca00000/ethernet@10,0",
 		"/soc/netc-blk-ctrl@4cde0000/pcie@4ca00000/ethernet@10,0",
+		"/soc/system-controller@4cde0000/pcie@4ca00000/ethernet@10,0",
 	};
 
 	return disable_fdt_nodes(blob, nodes_path_enet10g, ARRAY_SIZE(nodes_path_enet10g),
