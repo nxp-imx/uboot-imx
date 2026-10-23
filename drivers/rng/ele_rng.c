@@ -3,8 +3,10 @@
  */
 
 #include <dm.h>
+#include <malloc.h>
 #include <rng.h>
 #include <linux/kernel.h>
+#include <asm/cache.h>
 #include <asm/mach-imx/ele_api.h>
 
 U_BOOT_DRVINFO(ele_rng) = {
