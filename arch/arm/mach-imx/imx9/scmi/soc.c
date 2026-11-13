@@ -25,6 +25,7 @@
 #include <linux/bitfield.h>
 #include <linux/iopoll.h>
 #include <linux/bitops.h>
+#include <memalign.h>
 #include <fdt_support.h>
 #include <scmi_agent.h>
 #include <scmi_nxp_protocols.h>
@@ -2182,7 +2183,8 @@ int imx9_probe_mu(void)
 	struct udevice *dev;
 	int ret;
 	u32 res;
-	struct ele_get_info_data info;
+	ALLOC_CACHE_ALIGN_BUFFER(struct ele_get_info_data, info, 1);
+	ulong end = (ulong)info + sizeof(*info);
 
 	ret = uclass_get_device_by_driver(UCLASS_SCMI_AGENT, DM_DRIVER_GET(scmi_mbox), &dev);
 	if (ret)
@@ -2199,12 +2201,15 @@ int imx9_probe_mu(void)
 	if (gd->flags & GD_FLG_RELOC)
 		return 0;
 
-	flush_dcache_range((ulong)&info, (ulong)&info + sizeof(struct ele_get_info_data));
-	ret = ele_get_info(&info, &res);
+	flush_dcache_range((ulong)info, end);
+	ret = ele_get_info(info, &res);
 	if (ret)
 		return ret;
 
-	set_cpu_info(&info);
+	/* invalidate it to avoid any speculative access */
+	invalidate_dcache_range((ulong)info, end);
+
+	set_cpu_info(info);
 
 	arch_init_post_dm_f();
 
