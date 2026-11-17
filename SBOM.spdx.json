@@ -2,30 +2,30 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2026-08-26T06:15:53Z",
+    "created": "2026-11-16T03:24:30Z",
     "creators": [
       "Organization: NXP"
     ],
     "licenseListVersion": "3.28"
   },
-  "name": "uboot-imx-lf-6.18.37-2.1.0",
+  "name": "uboot-imx-lf-6.18.54-2.2.0",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/768062d0-b93b-4449-93ed-936df7ae2df7",
+  "documentNamespace": "https://nxp.com/spdx/71b2a12e-9a7f-40e3-ade0-e9c6cd2b2756",
   "packages": [
     {
-      "SPDXID": "SPDXRef-package-768062d0-b93b-4449-93ed-936df7ae2df7",
+      "SPDXID": "SPDXRef-package-71b2a12e-9a7f-40e3-ade0-e9c6cd2b2756",
       "name": "uboot-imx",
-      "versionInfo": "lf-6.18.37-2.1.0",
+      "versionInfo": "lf-6.18.54-2.2.0",
       "licenseConcluded": "(GPL-2.0-only)",
       "licenseDeclared": "(GPL-2.0-only)",
-      "downloadLocation": "https://github.com/nxp-imx/uboot-imx -b lf-6.18.37-2.1.0",
+      "downloadLocation": "https://github.com/nxp-imx/uboot-imx -b lf-6.18.54-2.2.0",
       "originator": "Organization: NXP",
       "supplier": "NOASSERTION",
       "externalRefs": [],
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-package-768062d0-b93b-4449-93ed-936df7ae2df7---a8aa5caa-c3bf-4654-8b07-f11fbe86557b",
+      "SPDXID": "SPDXRef-package-a8aa5caa-c3bf-4654-8b07-f11fbe86557b",
       "name": "U-Boot",
       "versionInfo": "v2026.04",
       "licenseConcluded": "GPL-2.0-only",
@@ -53,12 +53,12 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-768062d0-b93b-4449-93ed-936df7ae2df7"
+      "relatedSpdxElement": "SPDXRef-package-71b2a12e-9a7f-40e3-ade0-e9c6cd2b2756"
     },
     {
-      "spdxElementId": "SPDXRef-package-768062d0-b93b-4449-93ed-936df7ae2df7",
+      "spdxElementId": "SPDXRef-package-71b2a12e-9a7f-40e3-ade0-e9c6cd2b2756",
       "relationshipType": "CONTAINS",
-      "relatedSpdxElement": "SPDXRef-package-768062d0-b93b-4449-93ed-936df7ae2df7---a8aa5caa-c3bf-4654-8b07-f11fbe86557b"
+      "relatedSpdxElement": "SPDXRef-package-a8aa5caa-c3bf-4654-8b07-f11fbe86557b"
     }
   ]
 }
